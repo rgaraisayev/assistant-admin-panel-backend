@@ -7,7 +7,7 @@
 const validateAgentId = (req, res, next) => {
   const { id } = req.params;
   const agentId = parseInt(id);
-  
+
   if (isNaN(agentId)) {
     return res.status(400).json({
       success: false,
@@ -15,7 +15,7 @@ const validateAgentId = (req, res, next) => {
       message: 'Agent ID must be a valid number'
     });
   }
-  
+
   req.validatedAgentId = agentId;
   next();
 };
@@ -28,10 +28,10 @@ const validateAgentId = (req, res, next) => {
  */
 const validatePagination = (req, res, next) => {
   const { limit = 50, offset = 0 } = req.query;
-  
+
   const limitNum = parseInt(limit);
   const offsetNum = parseInt(offset);
-  
+
   if (isNaN(limitNum) || limitNum < 1 || limitNum > 100) {
     return res.status(400).json({
       success: false,
@@ -39,7 +39,7 @@ const validatePagination = (req, res, next) => {
       message: 'Limit must be a number between 1 and 100'
     });
   }
-  
+
   if (isNaN(offsetNum) || offsetNum < 0) {
     return res.status(400).json({
       success: false,
@@ -47,7 +47,7 @@ const validatePagination = (req, res, next) => {
       message: 'Offset must be a non-negative number'
     });
   }
-  
+
   req.validatedPagination = {
     limit: limitNum,
     offset: offsetNum
@@ -64,7 +64,7 @@ const validatePagination = (req, res, next) => {
 const validateOrganizationId = (req, res, next) => {
   const { id } = req.params;
   const organizationId = parseInt(id);
-  
+
   if (isNaN(organizationId)) {
     return res.status(400).json({
       success: false,
@@ -72,7 +72,7 @@ const validateOrganizationId = (req, res, next) => {
       message: 'Organization ID must be a valid number'
     });
   }
-  
+
   req.validatedOrganizationId = organizationId;
   next();
 };
@@ -86,7 +86,7 @@ const validateOrganizationId = (req, res, next) => {
 const validateUserId = (req, res, next) => {
   const { id } = req.params;
   const userId = parseInt(id);
-  
+
   if (isNaN(userId)) {
     return res.status(400).json({
       success: false,
@@ -94,7 +94,7 @@ const validateUserId = (req, res, next) => {
       message: 'User ID must be a valid number'
     });
   }
-  
+
   req.validatedUserId = userId;
   next();
 };
@@ -107,7 +107,7 @@ const validateUserId = (req, res, next) => {
  */
 const validateUserData = (req, res, next) => {
   const { name, surname, email, password, active } = req.body;
-  
+
   if (!name || typeof name !== 'string' || name.trim().length === 0) {
     return res.status(400).json({
       success: false,
@@ -115,7 +115,7 @@ const validateUserData = (req, res, next) => {
       message: 'User name is required and must be a non-empty string'
     });
   }
-  
+
   if (!surname || typeof surname !== 'string' || surname.trim().length === 0) {
     return res.status(400).json({
       success: false,
@@ -123,7 +123,7 @@ const validateUserData = (req, res, next) => {
       message: 'User surname is required and must be a non-empty string'
     });
   }
-  
+
   if (!email || typeof email !== 'string' || !email.includes('@')) {
     return res.status(400).json({
       success: false,
@@ -131,7 +131,7 @@ const validateUserData = (req, res, next) => {
       message: 'Email is required and must be a valid email address'
     });
   }
-  
+
   if (password && (typeof password !== 'string' || password.length < 6)) {
     return res.status(400).json({
       success: false,
@@ -139,7 +139,7 @@ const validateUserData = (req, res, next) => {
       message: 'Password must be at least 6 characters long'
     });
   }
-  
+
   if (active !== undefined && typeof active !== 'boolean') {
     return res.status(400).json({
       success: false,
@@ -147,7 +147,7 @@ const validateUserData = (req, res, next) => {
       message: 'Active must be a boolean value'
     });
   }
-  
+
   req.validatedUserData = {
     name: name.trim(),
     surname: surname.trim(),
@@ -166,7 +166,7 @@ const validateUserData = (req, res, next) => {
  */
 const validateOrganizationData = (req, res, next) => {
   const { name, shortName, parentId, active } = req.body;
-  
+
   if (!name || typeof name !== 'string' || name.trim().length === 0) {
     return res.status(400).json({
       success: false,
@@ -174,7 +174,7 @@ const validateOrganizationData = (req, res, next) => {
       message: 'Organization name is required and must be a non-empty string'
     });
   }
-  
+
   if (shortName && typeof shortName !== 'string') {
     return res.status(400).json({
       success: false,
@@ -182,8 +182,7 @@ const validateOrganizationData = (req, res, next) => {
       message: 'Short name must be a string'
     });
   }
-  
-  if (parentId !== undefined && parentId !== null) {
+  if (parentId && parentId !== undefined && parentId !== null) {
     const parentIdNum = parseInt(parentId);
     if (isNaN(parentIdNum) || parentIdNum <= 0) {
       return res.status(400).json({
@@ -193,7 +192,7 @@ const validateOrganizationData = (req, res, next) => {
       });
     }
   }
-  
+
   if (active !== undefined && typeof active !== 'boolean') {
     return res.status(400).json({
       success: false,
@@ -201,7 +200,7 @@ const validateOrganizationData = (req, res, next) => {
       message: 'Active must be a boolean value'
     });
   }
-  
+
   req.validatedOrganizationData = {
     name: name.trim(),
     shortName: shortName ? shortName.trim() : null,
@@ -219,9 +218,9 @@ const validateOrganizationData = (req, res, next) => {
  */
 const validateFilters = (req, res, next) => {
   const { organizationId, active, parentId } = req.query;
-  
+
   const filters = {};
-  
+
   if (organizationId) {
     const orgId = parseInt(organizationId);
     if (isNaN(orgId)) {
@@ -233,7 +232,7 @@ const validateFilters = (req, res, next) => {
     }
     filters.organizationId = orgId;
   }
-  
+
   if (parentId !== undefined) {
     const parentIdNum = parseInt(parentId);
     if (isNaN(parentIdNum)) {
@@ -245,7 +244,7 @@ const validateFilters = (req, res, next) => {
     }
     filters.parentId = parentIdNum;
   }
-  
+
   if (active !== undefined) {
     if (active !== 'true' && active !== 'false') {
       return res.status(400).json({
@@ -256,7 +255,7 @@ const validateFilters = (req, res, next) => {
     }
     filters.active = active === 'true';
   }
-  
+
   req.validatedFilters = filters;
   next();
 };
@@ -293,6 +292,84 @@ const validateLoginData = (req, res, next) => {
   next();
 };
 
+/**
+ * Validate agent data for create/update operations
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @param {Function} next - Express next function
+ */
+const validateAgentData = (req, res, next) => {
+  const { name, organizationId, active, details } = req.body;
+  
+  if (!name || typeof name !== 'string' || name.trim().length === 0) {
+    return res.status(400).json({
+      success: false,
+      error: 'Invalid agent name',
+      message: 'Agent name is required and must be a non-empty string'
+    });
+  }
+  
+  if (!organizationId || typeof organizationId !== 'number') {
+    return res.status(400).json({
+      success: false,
+      error: 'Invalid organization ID',
+      message: 'Organization ID is required and must be a valid number'
+    });
+  }
+  
+  if (active !== undefined && typeof active !== 'boolean') {
+    return res.status(400).json({
+      success: false,
+      error: 'Invalid active status',
+      message: 'Active must be a boolean value'
+    });
+  }
+
+  // Validate details if provided
+  if (details !== undefined && details !== null) {
+    if (typeof details !== 'object') {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid details',
+        message: 'Details must be an object'
+      });
+    }
+
+    // Validate details fields if they are provided
+    if (details.firstMessage !== undefined && typeof details.firstMessage !== 'string') {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid first message',
+        message: 'First message must be a string'
+      });
+    }
+
+    if (details.systemPrompt !== undefined && typeof details.systemPrompt !== 'string') {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid system prompt',
+        message: 'System prompt must be a string'
+      });
+    }
+
+    if (details.interactionMode !== undefined && typeof details.interactionMode !== 'string') {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid interaction mode',
+        message: 'Interaction mode must be a string'
+      });
+    }
+  }
+  
+  req.validatedAgentData = {
+    name: name.trim(),
+    organizationId: organizationId,
+    active: active !== undefined ? active : true,
+    details: details || null
+  };
+  next();
+};
+
 module.exports = {
   validateAgentId,
   validateUserId,
@@ -301,5 +378,6 @@ module.exports = {
   validateFilters,
   validateUserData,
   validateOrganizationData,
-  validateLoginData
+  validateLoginData,
+  validateAgentData
 }; 

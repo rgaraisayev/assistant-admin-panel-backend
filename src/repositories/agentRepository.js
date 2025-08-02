@@ -78,8 +78,39 @@ const findAll = async (filters, pagination) => {
  * @returns {Object} Created agent
  */
 const create = async (agentData) => {
-  return await prisma.agent.create({
-    data: agentData,
+  const { details, ...agentFields } = agentData;
+  
+  // Create the agent first
+  const agent = await prisma.agent.create({
+    data: agentFields,
+    include: {
+      organization: {
+        select: {
+          id: true,
+          name: true,
+          shortName: true,
+          active: true
+        }
+      },
+      details: true
+    }
+  });
+
+  // If details are provided, create them
+  if (details) {
+    await prisma.agentDetails.create({
+      data: {
+        agentId: agent.id,
+        firstMessage: details.firstMessage,
+        systemPrompt: details.systemPrompt,
+        interactionMode: details.interactionMode
+      }
+    });
+  }
+
+  // Return the agent with details (refetch to get the created details)
+  return await prisma.agent.findUnique({
+    where: { id: agent.id },
     include: {
       organization: {
         select: {
@@ -101,9 +132,46 @@ const create = async (agentData) => {
  * @returns {Object} Updated agent
  */
 const update = async (id, agentData) => {
-  return await prisma.agent.update({
+  const { details, ...agentFields } = agentData;
+  
+  // Update the agent first
+  const agent = await prisma.agent.update({
     where: { id },
-    data: agentData,
+    data: agentFields,
+    include: {
+      organization: {
+        select: {
+          id: true,
+          name: true,
+          shortName: true,
+          active: true
+        }
+      },
+      details: true
+    }
+  });
+
+  // If details are provided, update or create them
+  if (details) {
+    await prisma.agentDetails.upsert({
+      where: { agentId: id },
+      update: {
+        firstMessage: details.firstMessage,
+        systemPrompt: details.systemPrompt,
+        interactionMode: details.interactionMode
+      },
+      create: {
+        agentId: id,
+        firstMessage: details.firstMessage,
+        systemPrompt: details.systemPrompt,
+        interactionMode: details.interactionMode
+      }
+    });
+  }
+
+  // Return the agent with details (refetch to get the updated details)
+  return await prisma.agent.findUnique({
+    where: { id },
     include: {
       organization: {
         select: {

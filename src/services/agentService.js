@@ -38,6 +38,41 @@ const getAllAgents = async (filters, pagination) => {
 };
 
 /**
+ * Create a new agent
+ * @param {Object} agentData - Agent data
+ * @returns {Object} Created agent
+ */
+const createAgent = async (agentData) => {
+  const agent = await agentRepository.create(agentData);
+  return formatAgentResponse(agent);
+};
+
+/**
+ * Update an agent
+ * @param {number} agentId - Agent ID
+ * @param {Object} agentData - Updated agent data
+ * @returns {Object|null} Updated agent
+ */
+const updateAgent = async (agentId, agentData) => {
+  const agent = await agentRepository.update(agentId, agentData);
+  
+  if (!agent) {
+    return null;
+  }
+
+  return formatAgentResponse(agent);
+};
+
+/**
+ * Delete an agent
+ * @param {number} agentId - Agent ID
+ * @returns {boolean} True if deleted successfully
+ */
+const deleteAgent = async (agentId) => {
+  return await agentRepository.deleteById(agentId);
+};
+
+/**
  * Format agent data for API response
  * @param {Object} agent - Raw agent data from database
  * @returns {Object} Formatted agent data
@@ -60,5 +95,8 @@ const formatAgentResponse = (agent) => {
 
 module.exports = {
   getAgentById,
-  getAllAgents
+  getAllAgents,
+  createAgent,
+  updateAgent,
+  deleteAgent
 }; 

@@ -34,6 +34,37 @@ describe('CRUD API Tests', () => {
       expect(response.body.error).toBe('Invalid parent ID');
     });
 
+    it('should allow creating organization without parent ID', async () => {
+      // First, login to get a valid token
+      const loginResponse = await request(app)
+        .post('/api/auth/login')
+        .send({
+          email: 'test@gmail.com',
+          password: 'test'
+        });
+      
+      expect(loginResponse.status).toBe(200);
+      expect(loginResponse.body.success).toBe(true);
+      expect(loginResponse.body.data.token).toBeDefined();
+      
+      const token = loginResponse.body.data.token;
+      
+      // Test that the validation accepts organization data without parent ID
+      const response = await request(app)
+        .post('/api/organizations')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ 
+          name: 'Test Root Organization',
+          shortName: 'TRO'
+          // Note: parentId is intentionally omitted to test that it's optional
+        });
+      
+      // The response should not be a validation error (400) for missing parent ID
+      // It might be a database error or 201 success, but not a validation error
+      expect(response.status).not.toBe(400);
+      expect(response.body.error).not.toBe('Invalid parent ID');
+    });
+
     it('should return 400 for invalid active status', async () => {
       const response = await request(app)
         .post('/api/organizations')
