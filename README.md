@@ -201,9 +201,290 @@ Returns API information:
   "version": "1.0.0",
   "endpoints": {
     "health": "/health",
-    "docs": "/api-docs"
+    "auth": "/api/auth",
+    "agents": "/api/agents",
+    "organizations": "/api/organizations",
+    "users": "/api/users"
   }
 }
+```
+
+## API Endpoints
+
+### Authentication API
+
+#### User Login
+```
+POST /api/auth/login
+```
+
+Request Body:
+```json
+{
+  "email": "john.doe@example.com",
+  "password": "password123"
+}
+```
+
+Returns authentication token and user data:
+```json
+{
+  "success": true,
+  "message": "Login successful",
+  "data": {
+    "user": {
+      "id": 1,
+      "name": "John",
+      "surname": "Doe",
+      "email": "john.doe@example.com",
+      "active": true,
+      "createdAt": "2024-01-01T12:00:00.000Z",
+      "updatedAt": "2024-01-01T12:00:00.000Z"
+    },
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  }
+}
+```
+
+Error Responses:
+- `400` - Invalid email or password format
+- `401` - Invalid credentials or deactivated account
+
+### Agents API
+
+#### Get Agent Details
+```
+GET /api/agents/:id
+```
+
+Returns detailed information about a specific agent:
+```json
+{
+  "success": true,
+  "data": {
+    "id": 1,
+    "name": "Main Support Agent",
+    "active": true,
+    "createdAt": "2024-01-01T12:00:00.000Z",
+    "updatedAt": "2024-01-01T12:00:00.000Z",
+    "organization": {
+      "id": 1,
+      "name": "Main Organization",
+      "shortName": "MainOrg",
+      "active": true
+    },
+    "details": {
+      "firstMessage": "Hello! How can I help you today?",
+      "systemPrompt": "You are a helpful support agent for the main organization.",
+      "interactionMode": "agent_speak_first"
+    }
+  }
+}
+```
+
+#### Get All Agents
+```
+GET /api/agents
+```
+
+Query Parameters:
+- `organizationId` (optional): Filter by organization ID
+- `active` (optional): Filter by active status (`true`/`false`)
+- `limit` (optional): Number of results per page (default: 50, max: 100)
+- `offset` (optional): Number of results to skip (default: 0)
+
+Returns paginated list of agents:
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "name": "Main Support Agent",
+      "active": true,
+      "createdAt": "2024-01-01T12:00:00.000Z",
+      "updatedAt": "2024-01-01T12:00:00.000Z",
+      "organization": {
+        "id": 1,
+        "name": "Main Organization",
+        "shortName": "MainOrg"
+      },
+      "details": {
+        "firstMessage": "Hello! How can I help you today?",
+        "systemPrompt": "You are a helpful support agent for the main organization.",
+        "interactionMode": "agent_speak_first"
+      }
+    }
+  ],
+  "pagination": {
+    "total": 5,
+    "limit": 50,
+    "offset": 0,
+    "hasMore": false
+  }
+}
+```
+
+### Organizations API
+
+#### Get Organization Details
+```
+GET /api/organizations/:id
+```
+
+Returns detailed information about a specific organization:
+```json
+{
+  "success": true,
+  "data": {
+    "id": 1,
+    "name": "Main Organization",
+    "shortName": "MainOrg",
+    "parentId": null,
+    "active": true,
+    "createdAt": "2024-01-01T12:00:00.000Z",
+    "updatedAt": "2024-01-01T12:00:00.000Z",
+    "parent": null,
+    "children": [
+      {
+        "id": 2,
+        "name": "Sub Organization",
+        "shortName": "SubOrg"
+      }
+    ],
+    "agents": [
+      {
+        "id": 1,
+        "name": "Main Support Agent",
+        "active": true
+      }
+    ]
+  }
+}
+```
+
+#### Get All Organizations
+```
+GET /api/organizations
+```
+
+Query Parameters:
+- `active` (optional): Filter by active status (`true`/`false`)
+- `parentId` (optional): Filter by parent organization ID
+- `limit` (optional): Number of results per page (default: 50, max: 100)
+- `offset` (optional): Number of results to skip (default: 0)
+
+#### Create Organization
+```
+POST /api/organizations
+```
+
+Request Body:
+```json
+{
+  "name": "New Organization",
+  "shortName": "NewOrg",
+  "parentId": 1,
+  "active": true
+}
+```
+
+#### Update Organization
+```
+PUT /api/organizations/:id
+```
+
+Request Body:
+```json
+{
+  "name": "Updated Organization",
+  "shortName": "UpdatedOrg",
+  "active": false
+}
+```
+
+#### Delete Organization
+```
+DELETE /api/organizations/:id
+```
+
+### Users API
+
+#### Get User Details
+```
+GET /api/users/:id
+```
+
+Returns detailed information about a specific user:
+```json
+{
+  "success": true,
+  "data": {
+    "id": 1,
+    "name": "John",
+    "surname": "Doe",
+    "email": "john.doe@example.com",
+    "active": true,
+    "createdAt": "2024-01-01T12:00:00.000Z",
+    "updatedAt": "2024-01-01T12:00:00.000Z",
+    "organizations": [
+      {
+        "id": 1,
+        "name": "Main Organization",
+        "shortName": "MainOrg",
+        "active": true
+      }
+    ]
+  }
+}
+```
+
+#### Get All Users
+```
+GET /api/users
+```
+
+Query Parameters:
+- `active` (optional): Filter by active status (`true`/`false`)
+- `email` (optional): Filter by email (partial match)
+- `limit` (optional): Number of results per page (default: 50, max: 100)
+- `offset` (optional): Number of results to skip (default: 0)
+
+#### Create User
+```
+POST /api/users
+```
+
+Request Body:
+```json
+{
+  "name": "Jane",
+  "surname": "Smith",
+  "email": "jane.smith@example.com",
+  "password": "securepassword123",
+  "active": true
+}
+```
+
+#### Update User
+```
+PUT /api/users/:id
+```
+
+Request Body:
+```json
+{
+  "name": "Jane",
+  "surname": "Johnson",
+  "email": "jane.johnson@example.com",
+  "password": "newpassword123",
+  "active": false
+}
+```
+
+#### Delete User
+```
+DELETE /api/users/:id
 ```
 
 ## Environment Variables
@@ -236,24 +517,63 @@ The application uses a PostgreSQL database with the following structure:
 ```
 admin-panel-backend/
 ├── src/
-│   ├── server.js          # Main server file
+│   ├── server.js              # Main server file
+│   ├── controllers/           # Request/response handlers
+│   │   └── agentController.js
+│   ├── services/             # Business logic layer
+│   │   └── agentService.js
+│   ├── repositories/         # Data access layer
+│   │   └── agentRepository.js
+│   ├── middleware/           # Express middleware
+│   │   ├── validation.js
+│   │   └── errorHandler.js
+│   ├── routes/              # Route definitions
+│   │   └── agents.js
 │   └── lib/
-│       └── prisma.js      # Prisma client instance
+│       └── prisma.js        # Prisma client instance
 ├── tests/
-│   └── server.test.js     # Server endpoint tests
+│   ├── server.test.js       # Server endpoint tests
+│   └── agents.test.js       # Agent API tests
 ├── prisma/
-│   ├── schema.prisma      # Database schema definition
-│   └── seed.js           # Database seeding script
+│   ├── schema.prisma        # Database schema definition
+│   └── seed.js             # Database seeding script
 ├── scripts/
-│   └── docker-setup.sh    # Docker management script
-├── data/                  # Persistent data volumes
-│   ├── postgres/         # PostgreSQL data
-│   └── pgadmin/          # pgAdmin data
-├── docker-compose.yml     # Docker Compose configuration
-├── docker-compose.dev.yml # Development override
-├── package.json           # Dependencies and scripts
-├── env.example           # Environment variables template
-└── README.md            # This file
+│   └── docker-setup.sh      # Docker management script
+├── data/                    # Persistent data volumes
+│   ├── postgres/           # PostgreSQL data
+│   └── pgadmin/            # pgAdmin data
+├── docker-compose.yml       # Docker Compose configuration
+├── docker-compose.dev.yml   # Development override
+├── package.json             # Dependencies and scripts
+├── env.example             # Environment variables template
+└── README.md              # This file
+```
+
+## Clean Architecture
+
+This project follows clean architecture principles with clear separation of concerns:
+
+### Layer Responsibilities
+
+1. **Routes** (`src/routes/`) - Define API endpoints and HTTP methods
+2. **Controllers** (`src/controllers/`) - Handle HTTP requests/responses, input validation
+3. **Services** (`src/services/`) - Business logic, data processing, orchestration
+4. **Repositories** (`src/repositories/`) - Data access, database operations
+5. **Middleware** (`src/middleware/`) - Cross-cutting concerns (validation, error handling)
+
+### Benefits
+
+- ✅ **Separation of Concerns** - Each layer has a single responsibility
+- ✅ **Testability** - Each layer can be tested independently
+- ✅ **Maintainability** - Changes in one layer don't affect others
+- ✅ **Scalability** - Easy to add new features and endpoints
+- ✅ **Reusability** - Business logic can be reused across different endpoints
+
+### Data Flow
+
+```
+HTTP Request → Routes → Validation → Controllers → Services → Repositories → Database
+Database → Repositories → Services → Controllers → HTTP Response
 ```
 
 ## Development
@@ -261,8 +581,11 @@ admin-panel-backend/
 ### Adding New Endpoints
 
 1. Create route files in `src/routes/`
-2. Import and use them in `src/server.js`
-3. Follow the existing pattern for error handling
+2. Create controllers in `src/controllers/`
+3. Create services in `src/services/`
+4. Create repositories in `src/repositories/`
+5. Add validation middleware in `src/middleware/validation.js`
+6. Import and use routes in `src/server.js`
 
 ### Testing
 

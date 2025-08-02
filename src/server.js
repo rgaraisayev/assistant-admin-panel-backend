@@ -6,7 +6,7 @@ require('dotenv').config();
 
 const prisma = require('./lib/prisma');
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3003;
 
 // Middleware
 app.use(helmet());
@@ -14,6 +14,18 @@ app.use(cors());
 app.use(morgan('combined'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Import routes
+const authRoutes = require('./routes/auth');
+const agentsRoutes = require('./routes/agents');
+const organizationsRoutes = require('./routes/organizations');
+const usersRoutes = require('./routes/users');
+
+// API Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/agents', agentsRoutes);
+app.use('/api/organizations', organizationsRoutes);
+app.use('/api/users', usersRoutes);
 
 // Health endpoint
 app.get('/health', async (req, res) => {
@@ -52,7 +64,10 @@ app.get('/', (req, res) => {
     version: '1.0.0',
     endpoints: {
       health: '/health',
-      docs: '/api-docs'
+      auth: '/api/auth',
+      agents: '/api/agents',
+      organizations: '/api/organizations',
+      users: '/api/users'
     }
   });
 });
@@ -65,20 +80,19 @@ app.use('*', (req, res) => {
   });
 });
 
-// Error handler
-app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).json({
-    error: 'Internal Server Error',
-    message: process.env.NODE_ENV === 'development' ? err.message : 'Something went wrong'
-  });
-});
+// Import error handler
+const { errorHandler } = require('./middleware/errorHandler');
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
-  console.log(`📊 Health check available at: http://localhost:${PORT}/health`);
-  console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
-});
+// Error handler
+app.use(errorHandler);
+
+// Start server only if not in test environment
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(PORT, () => {
+    console.log(`🚀 Server running on port ${PORT}`);
+    console.log(`📊 Health check available at: http://localhost:${PORT}/health`);
+    console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
+  });
+}
 
 module.exports = app; 
